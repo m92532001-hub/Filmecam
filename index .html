@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>film cam</title>
+
+  <script>
+    (function() {
+      const fonts = new Array(
+        'Caveat', 'Marck+Script', 'Bad+Script', 'Neucha', 'Lobster',
+        'Pacifico', 'Amatic+SC', 'Comfortaa', 'Cormorant+Garamond', 'Playfair+Display',
+        'JetBrains+Mono', 'Press+Start+2P', 'Rubik+Mono+One', 'VT323', 'Courier+Prime',
+        'Share+Tech+Mono', 'Orbitron', 'Oswald', 'Space+Mono', 'Anonymous+Pro'
+      );
+      const base = ['ht', 'tps://', 'fonts.', 'google', 'apis.', 'com/css2?family='].join('');
+      fonts.forEach(font => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = base + font + '&display=swap';
+        document.head.appendChild(link);
+      });
+    })();
+  </script>
+
+  <style>
+        [hidden], .modal-overlay[hidden] { display: none !important; }
+
+    /* ====    /* ========================================================================
+       АНАЛОГОВЫЙ / РЕДАКЦИОННЫЙ ДИЗАЙН (Без градиентов, теней, стекла и скруглений)
+       ======================================================================== */
+
+    body.theme-light {
+      --bg: #efe7f4;          /* Матовая сиреневая бумага */
+      --panel: #e4d7ed;       /* Плотный сиреневый картон для панелей */
+      --card-bg: #f7f2fa;     /* Бумага для рамок коллажа */
+      --text: #3a1226;        /* Винные чернила */
+      --accent: #5e1738;      /* Глубокий бургунди */
+      --accent-text: #f7f2fa; /* Светлый текст на акценте */
+      --border: #b89ec7;      /* Чёткая тонкая граница */
+    }
+
+    body.theme-dark {
+      --bg: #240915;          /* Глубокий бургунди */
+      --panel: #330d1e;       /* Тёмно-винные панели */
+      --card-bg: #3d1125;     /* Подложка карточек */
+      --text: #ead7e2;        /* Бледно-розовый текст */
+      --accent: #b85d86;      /* Приглушённый розовый акцент */
+      --accent-text: #1f0711; /* Тёмный текст на акценте */
+      --border: #632340;      /* Тонкая винная линия */
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+    }
+
+    button, select, input, textarea {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text);
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      outline: none;
+    }
+
+    /* ЭКРАН 1: ПРИВЕТСТВИЕ */
+    .welcome-screen {
+      min-height: 100vh;
+      padding: 20px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Загнутый уголок без градиентов (чистая геометрия) */
+    .page-curl {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 46px 46px 0;
+      border-color: transparent var(--bg) transparent var(--panel);
+      border-left: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .welcome-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .welcome-header h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+        /* Переключатель темы без рамок и плашек — в стиле гравировки на камере */
+    #themeBtn {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 4px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0;
+      text-transform: lowercase;
+      cursor: pointer;
+    }
+
+    #themeBtn::before {
+      content: "● ";
+      font-style: normal;
+      font-size: 10px;
+      color: var(--accent);
+    }
+
+    /* Подвал без лишних украшений */
+    .welcome-footer {
+      font-size: 11px;
+      text-align: center;
+      color: var(--text);
+      opacity: 0.75;
+    }
+
+    .welcome-footer a {
+      color: var(--text);
+      text-decoration: underline;
+      border: none;
+    }
+
+    /* Окна документов со скроллом для длинного текста */
+    .modal-box {
+      background-color: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 20px;
+      width: 90vw;
+      max-width: 420px;
+      max-height: 75vh;
+      overflow-y: auto;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .modal-box p {
+      margin: 0 0 10px 0;
+    }
+
+    .closeModalBtn {
+      margin-top: 8px;
+      padding: 6px 14px;
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+        /* Большая главная кнопка "Сделать своё фото" */
+        @keyframes btnReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+        .welcome-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      border-radius: 0;
+      padding: 20px 48px;
+      min-width: 280px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      opacity: 0;
+      animation: btnReveal 0.45s ease forwards;
+      animation-delay: 0.7s;
+    }
+
+    .welcome-btn:active {
+      opacity: 0.85;
+    }
+
+    .welcome-btn:active {
+      transform: scale(0.96);
+    }
+
+
+    .welcome-footer {
+      font-size: 10px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .welcome-footer a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ЭКРАН 2: РЕДАКТОР */
+    .editor-screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .viewfinder {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .view-zero {
+      text-align: center;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--panel);
+    }
+
+    .view-zero button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    canvas.full-photo {
+      object-fit: contain;
+    }
+
+    /* Верхний левый угол: Назад + 2 крошечных квадратика (Скачать и Поделиться) */
+    .top-left-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .tiny-square-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .save-banner-popup {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      gap: 4px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+    }
+
+    /* Правый столбик инструментов */
+    .right-tools {
+      position: fixed;
+      right: 10px;
+      top: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 25;
+      align-items: flex-end;
+    }
+
+    .tool-icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .flash-fan, .mini-fan {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      align-items: flex-end;
+    }
+
+    .flash-dot {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .timer-opt, .aspect-opt, .frame-opt {
+      padding: 4px 8px;
+      min-width: 54px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .floating-drawer {
+      position: fixed;
+      right: 54px;
+      top: 56px;
+      z-index: 30;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .floating-drawer textarea {
+      width: 190px;
+      padding: 6px;
+      background-color: var(--card-bg);
+    }
+
+    /* Разделение экрана До / После */
+    .split-control {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+    }
+
+    /* Нижняя панель: карусель кружочков + файлы + смена камеры */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    .effects-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 8px 40px;
+      max-width: 72vw;
+      scrollbar-width: none;
+    }
+
+    .effects-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .effect-circle {
+      flex: 0 0 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background-color: var(--panel);
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .effect-circle.active {
+      border: 2px solid var(--accent);
+      background-color: var(--card-bg);
+      font-weight: bold;
+    }
+
+    .bottom-right-btns {
+      position: fixed;
+      right: 10px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gallery-mini-btn {
+      width: 34px;
+      height: 34px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Модальные окна и служебные слои */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 5, 12, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+    }
+
+    .modal-box {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 16px;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 115px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      padding: 5px 12px;
+      font-size: 11px;
+    /* ========================================================================
+       ЭКРАН 2: АНАЛОГОВЫЙ ВИДОИСКАТЕЛЬ (Без эмодзи, теней, стекла и скруглений)
+       ======================================================================== */
+    .editor-screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .viewfinder {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    /* Тонкая видоискательная рамка поверх экрана камеры */
+    .viewfinder::after {
+      content: "";
+      position: fixed;
+      inset: 10px;
+      border: 1px solid var(--border);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .view-zero {
+      text-align: center;
+      padding: 24px 20px;
+      border: 1px solid var(--border);
+      background-color: var(--panel);
+      max-width: 280px;
+      z-index: 10;
+    }
+
+    .view-zero p {
+      margin: 0 0 14px 0;
+      line-height: 1.5;
+    }
+
+    .view-zero button {
+      padding: 12px 24px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    canvas.full-photo {
+      object-fit: contain;
+    }
+
+    /* Верхний левый угол: Назад + 2 крошечных квадратика (Скачать и Поделиться) */
+    .top-left-bar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .tiny-square-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tiny-square-btn:active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Всплывающая плашка сохранения сверху */
+    .save-banner-popup {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+    }
+
+    .save-banner-popup button {
+      background: transparent;
+      color: var(--accent-text);
+      border: none;
+      padding: 6px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    #bannerCloseBtn {
+      border-left: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Правый столбик тактильных кнопок */
+    .right-tools {
+      position: fixed;
+      right: 16px;
+      top: 54px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 25;
+      align-items: flex-end;
+    }
+
+    .tool-icon-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .tool-icon-btn:active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .flash-fan, .mini-fan {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      align-items: flex-end;
+      background-color: var(--bg);
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .flash-dot {
+      width: 32px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border);
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    .timer-opt, .aspect-opt, .frame-opt {
+      padding: 6px 10px;
+      min-width: 64px;
+      text-align: right;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Выдвижные панели (Текст и Коррекция) */
+    .floating-drawer {
+      position: fixed;
+      right: 66px;
+      top: 54px;
+      z-index: 30;
+      width: 230px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .floating-drawer label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .floating-drawer input[type="range"] {
+      width: 115px;
+      accent-color: var(--accent);
+      border: none;
+      background: transparent;
+    }
+
+    .floating-drawer textarea {
+      width: 100%;
+      padding: 8px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      resize: none;
+    }
+
+    .floating-drawer select {
+      width: 100%;
+      padding: 5px;
+      margin-top: 4px;
+      background-color: var(--card-bg);
+    }
+
+    /* Разделение экрана До / После */
+    .split-control {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+    }
+
+    #toggleSplitBtn {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    #splitSlider {
+      width: 110px;
+      accent-color: var(--accent);
+      border: none;
+    }
+
+    /* Нижняя панель: карусель объективов-кружочков + файлы + смена камеры */
+    .bottom-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    .effects-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 8px 44px;
+      max-width: 72vw;
+      scrollbar-width: none;
+    }
+
+    .effects-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .effect-circle {
+      flex: 0 0 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background-color: var(--panel);
+      color: var(--text);
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Активный кружок (нажатие по нему = спуск затвора) */
+    .effect-circle.active {
+      border: 2px solid var(--accent);
+      background-color: var(--card-bg);
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .bottom-right-btns {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gallery-mini-btn {
+      width: 38px;
+      height: 38px;
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .gallery-mini-btn:active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Уведомления и служебные слои */
+    #toast {
+      position: fixed;
+      bottom: 122px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      font-size: 11px;
+      display: none;
+      z-index: 10000;
+      white-space: nowrap;
+    }
+
+    [hidden], .modal-overlay[hidden] { display: none !important; }
+
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 9999; transition: opacity 0.1s ease-out; }
+    #countdownOverlay { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Cormorant Garamond', serif; font-size: 84px; color: var(--accent); pointer-events: none; z-index: 9998; }
+          [hidden] { display: none !important; }
+
+</style>
+</head>
+<body class="theme-light">
+
+  <div id="screenFlash"></div>
+  <div id="countdownOverlay" hidden></div>
+  <div id="toast"></div>
+
+  <!-- ЭКРАН 1: ПРИВЕТСТВИЕ (8 фото в коллаже + большая кнопка) -->
+  <section id="welcomeScreen" class="welcome-screen">
+    <div class="page-curl" title="Новая страница"></div>
+    <header class="welcome-header">
+      <button id="themeBtn">Тема</button>
+      <h1>film cam</h1>
+    </header>
+
+    <div class="live-collage" id="liveCollage">
+      <img src="1.jpg" alt="Фото 1" class="collage-card" style="top:5px; left:5px; transform:rotate(-11deg);">
+      <img src="2.jpg" alt="Фото 2" class="collage-card" style="top:0px; left:85px; transform:rotate(5deg);">
+      <img src="3.jpg" alt="Фото 3" class="collage-card" style="top:8px; left:165px; transform:rotate(-4deg);">
+      <img src="4.jpg" alt="Фото 4" class="collage-card" style="top:15px; left:210px; transform:rotate(12deg);">
+      <img src="5.jpg" alt="Фото 5" class="collage-card" style="top:115px; left:15px; transform:rotate(7deg);">
+      <img src="6.jpg" alt="Фото 6" class="collage-card" style="top:125px; left:95px; transform:rotate(-6deg);">
+      <img src="7.jpg" alt="Фото 7" class="collage-card" style="top:110px; left:170px; transform:rotate(8deg);">
+      <img src="8.jpg" alt="Фото 8" class="collage-card" style="top:130px; left:205px; transform:rotate(-9deg);">
+    </div>
+
+    <button id="enterEditorBtn" class="welcome-btn">Сделать своё фото</button>
+
+    <footer class="welcome-footer">
+      <a href="#" id="privacyOpenBtn">Политика конфиденциальности</a> · 
+      <a href="#" id="termsOpenBtn">Польз. соглашение</a>
+    </footer>
+  </section>
+  <!-- ЭКРАН 2: РЕДАКТОР -->
+  <main id="editorScreen" class="editor-screen" hidden>
+    <div class="top-left-bar">
+      <button id="backBtn" class="tiny-square-btn" title="Назад">←</button>
+      <button id="retakeBtn" class="tiny-square-btn" hidden title="Переснять">↺</button>
+      <button id="downloadPngBtn" class="tiny-square-btn" hidden title="Скачать PNG">⬇</button>
+      <button id="shareBtn" class="tiny-square-btn" hidden title="Поделиться">↗</button>
+    </div>
+
+    <div id="saveBannerPopup" class="save-banner-popup" hidden>
+      <button id="bannerSaveBtn">Сохранить в галерею</button>
+      <button id="bannerCloseBtn">✕</button>
+    </div>
+
+    <div class="viewfinder">
+      <div id="viewZero" class="view-zero">
+        <p>Включи камеру или возьми фото из файлов</p>
+        <button id="startCamBtn">Включить камеру</button>
+      </div>
+      <video id="video" hidden autoplay playsinline></video>
+      <canvas id="canvas" class="full-photo" hidden></canvas>
+    </div>
+
+        <aside class="right-tools">
+      <div>
+        <button id="toggleFlashMenuBtn" class="tool-icon-btn" title="Вспышка">FLASH</button>
+        <div id="flashFan" class="flash-fan" hidden>
+          <button class="flash-dot" data-flash="none" title="Выкл">OFF</button>
+          <button class="flash-dot" data-flash="#ffffff" style="background:#ffffff;"></button>
+          <button class="flash-dot" data-flash="#ffdab9" style="background:#ffdab9;"></button>
+          <button class="flash-dot" data-flash="#ffc0cb" style="background:#ffc0cb;"></button>
+          <button class="flash-dot" data-flash="#bfefff" style="background:#bfefff;"></button>
+          <button class="flash-dot" data-flash="#e6d6ff" style="background:#e6d6ff;"></button>
+        </div>
+      </div>
+
+      <div>
+        <button id="toggleTimerMenuBtn" class="tool-icon-btn" title="Таймер">0s</button>
+        <div id="timerFan" class="mini-fan" hidden>
+          <button class="timer-opt" data-sec="0">Выкл</button>
+          <button class="timer-opt" data-sec="3">3с</button>
+          <button class="timer-opt" data-sec="7">7с</button>
+          <button class="timer-opt" data-sec="10">10с</button>
+        </div>
+      </div>
+
+      <button id="toggleTextDrawerBtn" class="tool-icon-btn" title="Текст и время">TXT</button>
+      <button id="toggleAdjustDrawerBtn" class="tool-icon-btn" title="Коррекция">LIGHT</button>
+
+      <div>
+        <button id="toggleAspectMenuBtn" class="tool-icon-btn" title="Формат">1:1</button>
+        <div id="aspectFan" class="mini-fan" hidden>
+          <button class="aspect-opt" data-aspect="orig">Ориг</button>
+          <button class="aspect-opt" data-aspect="1:1">1:1</button>
+          <button class="aspect-opt" data-aspect="4:5">4:5</button>
+          <button class="aspect-opt" data-aspect="9:16">9:16</button>
+        </div>
+      </div>
+
+      <div>
+        <button id="toggleFrameMenuBtn" class="tool-icon-btn" title="Рамки">FRAME</button>
+        <div id="frameFan" class="mini-fan" hidden>
+          <button class="frame-opt" data-frame="none">Нет</button>
+          <button class="frame-opt" data-frame="polaroid">Polaroid</button>
+          <button class="frame-opt" data-frame="#ffffff">Белая</button>
+          <button class="frame-opt" data-frame="#e6d6ff">Сирен.</button>
+          <button class="frame-opt" data-frame="#d6f0ff">Голуб.</button>
+          <button class="frame-opt" data-frame="#1e3a8a">Синяя</button>
+          <button class="frame-opt" data-frame="#591229">Бург.</button>
+          <button class="frame-opt" data-frame="#121212">Чёрн.</button>
+        </div>
+      </div>
+
+      <button id="livePhotoBtn" class="tool-icon-btn" title="Живое фото (4с)">LIVE</button>
+    </aside>
+
+    <div id="textDrawer" class="floating-drawer" hidden>
+      <div>
+        <label><input type="checkbox" id="showDate" checked> Дата/время</label>
+        <select id="timeFontSelect"></select>
+        <input type="color" id="timeColor" value="#ff6a00">
+      </div>
+      <div class="quote-box" id="quoteBox">
+        <textarea id="quoteInput" rows="2" placeholder="Цитата (с переносом строк)..."></textarea>
+      </div>
+      <div>
+        <select id="quoteFontSelect"></select>
+        <input type="color" id="quoteColor" value="#2b0918">
+      </div>
+    </div>
+
+    <div id="adjustDrawer" class="floating-drawer" hidden>
+      <label>Яркость <input type="range" id="brightness" min="50" max="150" value="100"></label>
+      <label>Свет <input type="range" id="highlights" min="70" max="140" value="100"></label>
+      <label>Теплота <input type="range" id="warmth" min="0" max="60" value="0"></label>
+      <label>Насыщенность <input type="range" id="saturate" min="0" max="200" value="100"></label>
+      <label>Контраст <input type="range" id="contrast" min="50" max="180" value="100"></label>
+      <label>Зерно <input type="range" id="grain" min="0" max="50" value="0"></label>
+      <button id="resetAllBtn">Сбросить</button>
+    </div>
+
+    <div id="splitControl" class="split-control" hidden>
+      <button id="toggleSplitBtn">До / После (50/50)</button>
+      <input type="range" id="splitSlider" min="5" max="95" value="50" hidden>
+    </div>
+  
+    <div class="bottom-dock">
+      <div id="effectsCarousel" class="effects-carousel"></div>
+      <div class="bottom-right-btns">
+        <label class="gallery-mini-btn" title="Взять фото из файлов" style="font-size:9px; font-weight:600;">
+          FILE
+          <input type="file" id="uploadInput" accept="image/*" hidden>
+        </label>
+        <button id="switchCamBtn" class="gallery-mini-btn" title="Переключить камеру" style="font-size:9px; font-weight:600;">CAM</button>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="privacyModal" class="modal-overlay" hidden>
+    <div class="modal-box" style="font-size:12px; max-width:320px;">
+      <p><strong>Политика конфиденциальности</strong></p>
+      <p>Все фотографии, видео и эффекты обрабатываются локально в памяти твоего браузера. Данные никуда не отправляются и не хранятся на серверах. В localStorage запоминается только выбранная тема.</p>
+      <button class="closeModalBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="termsModal" class="modal-overlay" hidden>
+    <div class="modal-box" style="font-size:12px; max-width:320px;">
+      <p><strong>Пользовательское соглашение</strong></p>
+      <p>Сайт работает как локальный инструмент для творческой обработки твоих снимков на устройстве.</p>
+      <button class="closeModalBtn">Закрыть</button>
+    </div>
+  </div>
+  <script>
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const editorScreen = document.getElementById('editorScreen');
+    const viewZero = document.getElementById('viewZero');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let stream = null, isFrontCamera = true, sourceImg = null;
+    let currentEffectIdx = 0, selectedFlash = 'none', timerSeconds = 0;
+    let selectedAspect = 'orig', selectedFrame = 'none';
+    let isSplitActive = false, splitPercent = 50, typedCharsLimit = null;
+
+    const effects = new Array(
+      { short: 'ORIG', name: 'Оригинал', css: 'none', grain: 0 },
+      { short: 'LEAK 1', name: 'Засветы тёплые', css: 'contrast(108%) saturate(115%)', grain: 8, leak: 'warm' },
+      { short: 'LEAK 2', name: 'Засветы розовые', css: 'contrast(105%) saturate(110%)', grain: 8, leak: 'pink' },
+      { short: 'GLOW', name: 'Мягкое свечение', css: 'brightness(112%) contrast(90%) saturate(108%)', grain: 4, glow: true },
+      { short: 'HALO', name: 'Красная гало', css: 'contrast(118%) saturate(115%) hue-rotate(-5deg)', grain: 12, halation: true },
+      { short: 'CCD', name: 'Жёсткая вспышка', css: 'brightness(128%) contrast(135%) saturate(115%)', grain: 10, vignette: true },
+      { short: 'KODAK', name: 'Плёнка Kodak', css: 'sepia(25%) saturate(135%) contrast(110%) brightness(104%)', grain: 10 },
+      { short: 'FUJI', name: 'Плёнка Fuji', css: 'contrast(112%) saturate(120%) hue-rotate(8deg) brightness(103%)', grain: 11 },
+      { short: 'POLA', name: 'Выцветший Polaroid', css: 'sepia(20%) contrast(85%) brightness(112%) saturate(85%)', grain: 9 },
+      { short: 'SEPIA', name: 'Сепия', css: 'sepia(80%) contrast(112%) brightness(96%)', grain: 12 },
+      { short: 'B&W 1', name: 'Ч/Б Контраст', css: 'grayscale(100%) contrast(145%) brightness(95%)', grain: 15 },
+      { short: 'B&W 2', name: 'Ч/Б Мягкий', css: 'grayscale(100%) contrast(88%) brightness(110%)', grain: 10 },
+      { short: '3D', name: 'Хроматическая 3D', css: 'contrast(115%) saturate(120%)', grain: 6, chroma: true },
+      { short: '2007', name: 'Мыльница 2007', css: 'contrast(120%) saturate(130%) brightness(106%)', grain: 14, pixel: 3 },
+      { short: 'VHS', name: 'VHS кассета', css: 'contrast(112%) saturate(140%) sepia(18%)', grain: 22, vhs: true },
+      { short: 'CYBER', name: 'Киберпанк', css: 'contrast(135%) saturate(165%) hue-rotate(25deg)', grain: 8 },
+      { short: 'LOMO', name: 'Ломо', css: 'contrast(135%) saturate(150%)', grain: 12, vignette: true },
+      { short: 'HD', name: 'Улучшение HD', css: 'contrast(130%) saturate(118%) brightness(103%)', grain: 0 },
+      { short: 'ISO 400', name: 'Мелкое зерно', css: 'contrast(105%)', grain: 14 },
+      { short: 'ISO 3200', name: 'Крупное зерно', css: 'contrast(115%) saturate(90%)', grain: 36 },
+      { short: 'DUST', name: 'Пыль и царапины', css: 'sepia(15%) contrast(108%)', grain: 14, scratches: true },
+      { short: 'DARK', name: 'Тёмный бургунди', css: 'brightness(84%) contrast(125%) sepia(22%) hue-rotate(-18deg)', grain: 10 }
+    );
+
+    const timeFonts = new Array(
+      { name: 'JetBrains Mono', css: "'JetBrains Mono', monospace" },
+      { name: 'Press Start 2P', css: "'Press Start 2P', monospace" },
+      { name: 'Rubik Mono One', css: "'Rubik Mono One', monospace" },
+      { name: 'VT323', css: "'VT323', monospace" },
+      { name: 'Courier Prime', css: "'Courier Prime', monospace" },
+      { name: 'Share Tech Mono', css: "'Share Tech Mono', monospace" },
+      { name: 'Orbitron', css: "'Orbitron', sans-serif" },
+      { name: 'Oswald', css: "'Oswald', sans-serif" },
+      { name: 'Space Mono', css: "'Space Mono', monospace" },
+      { name: 'Anonymous Pro', css: "'Anonymous Pro', monospace" }
+    );
+
+    const quoteFonts = new Array(
+      { name: 'Caveat', css: "'Caveat', cursive" },
+      { name: 'Marck Script', css: "'Marck Script', cursive" },
+      { name: 'Bad Script', css: "'Bad Script', cursive" },
+      { name: 'Neucha', css: "'Neucha', cursive" },
+      { name: 'Lobster', css: "'Lobster', cursive" },
+      { name: 'Pacifico', css: "'Pacifico', cursive" },
+      { name: 'Amatic SC', css: "'Amatic SC', cursive" },
+      { name: 'Comfortaa', css: "'Comfortaa', sans-serif" },
+      { name: 'Cormorant Garamond', css: "'Cormorant Garamond', serif" },
+      { name: 'Playfair Display', css: "'Playfair Display', serif" }
+    );
+
+    const timeFontSelect = document.getElementById('timeFontSelect');
+    timeFonts.forEach((f, idx) => timeFontSelect.add(new Option(f.name, idx)));
+
+    const quoteFontSelect = document.getElementById('quoteFontSelect');
+    quoteFonts.forEach((f, idx) => quoteFontSelect.add(new Option(f.name, idx)));
+
+    const carousel = document.getElementById('effectsCarousel');
+    function buildCarousel() {
+      carousel.innerHTML = '';
+      effects.forEach((ef, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'effect-circle' + (idx === currentEffectIdx ? ' active' : '');
+        dot.textContent = ef.short;
+        dot.addEventListener('click', () => {
+          if (currentEffectIdx !== idx) {
+            currentEffectIdx = idx;
+            document.getElementById('grain').value = ef.grain || 0;
+            updateCarouselActive();
+            dot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            showToast(ef.name);
+            if (sourceImg) render();
+          } else {
+            triggerUnifiedCapture();
+          }
+        });
+        carousel.appendChild(dot);
+      });
+
+      const rndDot = document.createElement('div');
+      rndDot.className = 'effect-circle random-circle';
+      rndDot.textContent = '🎲 РАНДОМ';
+      rndDot.addEventListener('click', triggerRandomVibe);
+      carousel.appendChild(rndDot);
+    }
+
+    function updateCarouselActive() {
+      Array.from(carousel.children).forEach((el, i) => {
+        el.classList.toggle('active', i === currentEffectIdx);
+      });
+    }
+    buildCarousel();
+    function triggerRandomVibe() {
+      currentEffectIdx = Math.floor(Math.random() * effects.length);
+      const ef = effects.at(currentEffectIdx);
+      document.getElementById('grain').value = ef.grain || 10;
+      timeFontSelect.value = Math.floor(Math.random() * timeFonts.length);
+      quoteFontSelect.value = Math.floor(Math.random() * quoteFonts.length);
+      const frames = new Array('none', 'polaroid', '#ffffff', '#e6d6ff', '#d6f0ff', '#591229', '#121212');
+      selectedFrame = frames.at(Math.floor(Math.random() * frames.length));
+      updateCarouselActive();
+      const targetDot = carousel.children.item(currentEffectIdx);
+      if (targetDot) targetDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      showToast('Рандом: ' + ef.name);
+      if (sourceImg) render();
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.style.display = 'block';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+    }
+
+    if (localStorage.getItem('photobooth_theme') === 'theme-dark') {
+      document.body.classList.replace('theme-light', 'theme-dark');
+    }
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('theme-dark');
+      document.body.classList.toggle('theme-light', !isDark);
+      localStorage.setItem('photobooth_theme', isDark ? 'theme-dark' : 'theme-light');
+    });
+
+    document.getElementById('enterEditorBtn').addEventListener('click', () => {
+      welcomeScreen.hidden = true;
+      editorScreen.hidden = false;
+      initCamera();
+    });
+    document.getElementById('backBtn').addEventListener('click', () => {
+      editorScreen.hidden = true;
+      welcomeScreen.hidden = false;
+    });
+
+    document.getElementById('privacyOpenBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('privacyModal').hidden = false;
+    });
+    document.getElementById('termsOpenBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('termsModal').hidden = false;
+    });
+    document.querySelectorAll('.closeModalBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('privacyModal').hidden = true;
+        document.getElementById('termsModal').hidden = true;
+      });
+    });
+
+    const flashFan = document.getElementById('flashFan');
+    const timerFan = document.getElementById('timerFan');
+    const textDrawer = document.getElementById('textDrawer');
+    const adjustDrawer = document.getElementById('adjustDrawer');
+    const aspectFan = document.getElementById('aspectFan');
+    const frameFan = document.getElementById('frameFan');
+
+    function closeAllRightPopups() {
+      flashFan.hidden = true; timerFan.hidden = true; textDrawer.hidden = true;
+      adjustDrawer.hidden = true; aspectFan.hidden = true; frameFan.hidden = true;
+    }
+
+    document.getElementById('toggleFlashMenuBtn').addEventListener('click', () => {
+      const w = flashFan.hidden; closeAllRightPopups(); flashFan.hidden = !w;
+    });
+    document.querySelectorAll('.flash-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedFlash = btn.dataset.flash; flashFan.hidden = true;
+        showToast(selectedFlash === 'none' ? 'Вспышка выкл' : 'Цвет вспышки выбран');
+      });
+    });
+
+    const toggleTimerMenuBtn = document.getElementById('toggleTimerMenuBtn');
+    toggleTimerMenuBtn.addEventListener('click', () => {
+      const w = timerFan.hidden; closeAllRightPopups(); timerFan.hidden = !w;
+    });
+    document.querySelectorAll('.timer-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        timerSeconds = parseInt(btn.dataset.sec, 10);
+        toggleTimerMenuBtn.textContent = '⏱' + timerSeconds;
+        timerFan.hidden = true;
+        showToast(timerSeconds === 0 ? 'Таймер выкл' : `Таймер: ${timerSeconds} сек`);
+      });
+    });
+
+    document.getElementById('toggleTextDrawerBtn').addEventListener('click', () => {
+      const w = textDrawer.hidden; closeAllRightPopups(); textDrawer.hidden = !w;
+    });
+    document.getElementById('toggleAdjustDrawerBtn').addEventListener('click', () => {
+      const w = adjustDrawer.hidden; closeAllRightPopups(); adjustDrawer.hidden = !w;
+    });
+
+    document.getElementById('toggleAspectMenuBtn').addEventListener('click', () => {
+      const w = aspectFan.hidden; closeAllRightPopups(); aspectFan.hidden = !w;
+    });
+    document.querySelectorAll('.aspect-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedAspect = btn.dataset.aspect; aspectFan.hidden = true;
+        showToast('Формат: ' + btn.textContent);
+        if (sourceImg) render();
+      });
+    });
+
+    document.getElementById('toggleFrameMenuBtn').addEventListener('click', () => {
+      const w = frameFan.hidden; closeAllRightPopups(); frameFan.hidden = !w;
+    });
+    document.querySelectorAll('.frame-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedFrame = btn.dataset.frame; frameFan.hidden = true;
+        showToast('Рамка: ' + btn.textContent);
+        if (sourceImg) render();
+      });
+    });
+
+    async function initCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: isFrontCamera ? 'user' : 'environment' },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.style.transform = isFrontCamera ? 'scaleX(-1)' : 'none';
+        viewZero.hidden = true; canvas.hidden = true; video.hidden = false;
+        hidePostCaptureUI();
+      } catch (e) {
+        showToast('Камера недоступна — возьми фото из файлов внизу справа');
+      }
+    }
+
+    document.getElementById('startCamBtn').addEventListener('click', initCamera);
+    document.getElementById('switchCamBtn').addEventListener('click', () => {
+      isFrontCamera = !isFrontCamera; initCamera();
+    });
+
+    function showPostCaptureUI() {
+      document.getElementById('retakeBtn').hidden = false;
+      document.getElementById('downloadPngBtn').hidden = false;
+      document.getElementById('shareBtn').hidden = false;
+      document.getElementById('splitControl').hidden = false;
+
+      const banner = document.getElementById('saveBannerPopup');
+      banner.hidden = false;
+      clearTimeout(banner._t);
+      banner._t = setTimeout(() => { banner.hidden = true; }, 4500);
+    }
+
+    function hidePostCaptureUI() {
+      document.getElementById('retakeBtn').hidden = true;
+      document.getElementById('downloadPngBtn').hidden = true;
+      document.getElementById('shareBtn').hidden = true;
+      document.getElementById('splitControl').hidden = true;
+      document.getElementById('saveBannerPopup').hidden = true;
+      isSplitActive = false;
+      document.getElementById('splitSlider').hidden = true;
+    }
+
+    document.getElementById('bannerCloseBtn').addEventListener('click', () => {
+      document.getElementById('saveBannerPopup').hidden = true;
+    });
+
+    function captureFrameToFullScreen() {
+      const temp = document.createElement('canvas');
+      temp.width = video.videoWidth || 720;
+      temp.height = video.videoHeight || 960;
+      temp.getContext('2d').drawImage(video, 0, 0, temp.width, temp.height);
+
+      const img = new Image();
+      img.onload = () => {
+        sourceImg = img;
+        video.hidden = true; viewZero.hidden = true; canvas.hidden = false;
+        closeAllRightPopups();
+        showPostCaptureUI();
+        render();
+      };
+      img.src = temp.toDataURL('image/png');
+    }
+
+    function executeFlashAndCapture() {
+      if (selectedFlash !== 'none') {
+        const flashEl = document.getElementById('screenFlash');
+        flashEl.style.backgroundColor = selectedFlash;
+        flashEl.style.opacity = '1';
+        setTimeout(() => { captureFrameToFullScreen(); flashEl.style.opacity = '0'; }, 350);
+      } else {
+        captureFrameToFullScreen();
+      }
+    }
+
+        function triggerUnifiedCapture() {
+      if (!video.srcObject || video.hidden) {
+        if (sourceImg) return showToast('Нажми ↺ сверху слева для нового кадра');
+        alert('Acode блокирует доступ к камере. Чтобы снимать с камеры, открой этот файл в браузере Chrome, или нажми FILE внизу справа, чтобы выбрать фото из галереи!');
+        return;
+      }
+
+      if (timerSeconds === 0) return executeFlashAndCapture();
+
+      const overlay = document.getElementById('countdownOverlay');
+      let left = timerSeconds;
+      overlay.textContent = left; overlay.hidden = false;
+      const iv = setInterval(() => {
+        left -= 1;
+        if (left > 0) overlay.textContent = left;
+        else { clearInterval(iv); overlay.hidden = true; executeFlashAndCapture(); }
+      }, 1000);
+    }
+
+    document.getElementById('retakeBtn').addEventListener('click', () => {
+      sourceImg = null; canvas.hidden = true; hidePostCaptureUI();
+      if (video.srcObject) video.hidden = false; else viewZero.hidden = false;
+    });
+
+    
+              document.getElementById('uploadInput').addEventListener('change', (e) => {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const small = document.createElement('canvas');
+          small.width = w; small.height = h;
+          small.getContext('2d').drawImage(img, 0, 0, w, h);
+
+          const readyImg = new Image();
+          readyImg.onload = () => {
+            sourceImg = readyImg;
+            video.hidden = true; viewZero.hidden = true; canvas.hidden = false;
+            showPostCaptureUI(); render();
+          };
+          readyImg.src = small.toDataURL('image/jpeg', 0.92);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('toggleSplitBtn').addEventListener('click', () => {
+      isSplitActive = !isSplitActive;
+      document.getElementById('splitSlider').hidden = !isSplitActive;
+      render();
+    });
+    document.getElementById('splitSlider').addEventListener('input', (e) => {
+      splitPercent = Number(e.target.value); render();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      currentEffectIdx = 0;
+      document.getElementById('brightness').value = 100;
+      document.getElementById('highlights').value = 100;
+      document.getElementById('warmth').value = 0;
+      document.getElementById('saturate').value = 100;
+      document.getElementById('contrast').value = 100;
+      document.getElementById('grain').value = 0;
+      selectedAspect = 'orig'; selectedFrame = 'none';
+      updateCarouselActive(); render(); showToast('Сброшено');
+    });
+
+    function render() {
+      if (!sourceImg) return;
+      let sx = 0, sy = 0, sw = sourceImg.width, sh = sourceImg.height;
+      if (selectedAspect !== 'orig') {
+        const parts = selectedAspect.split(':');
+        const targetRatio = Number(parts.at(0)) / Number(parts.at(1));
+        const curRatio = sw / sh;
+        if (curRatio > targetRatio) { sw = sh * targetRatio; sx = (sourceImg.width - sw) / 2; }
+        else { sh = sw / targetRatio; sy = (sourceImg.height - sh) / 2; }
+      }
+
+      const quoteRaw = document.getElementById('quoteInput').value;
+      const visibleQuote = typedCharsLimit !== null ? quoteRaw.slice(0, typedCharsLimit) : quoteRaw;
+      const quoteLines = visibleQuote ? visibleQuote.split('\n') : new Array();
+
+      let padTop = 0, padSide = 0, padBottom = 0, bgFill = '#ffffff';
+      if (selectedFrame === 'polaroid') {
+        padSide = Math.round(sw * 0.06); padTop = Math.round(sw * 0.06);
+        padBottom = Math.max(Math.round(sh * 0.18), quoteLines.length * 42 + 40);
+        bgFill = '#faf8f5';
+      } else if (selectedFrame !== 'none') {
+        padSide = Math.round(sw * 0.045); padTop = Math.round(sw * 0.045);
+        padBottom = quoteLines.length > 0 ? Math.max(padTop, quoteLines.length * 42 + 35) : padTop;
+        bgFill = selectedFrame;
+      } else if (quoteLines.length > 0) {
+        padBottom = quoteLines.length * 42 + 35;
+      }
+
+      canvas.width = sw + padSide * 2;
+      canvas.height = sh + padTop + padBottom;
+      if (padTop > 0 || padSide > 0 || padBottom > 0) {
+        ctx.fillStyle = bgFill; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      const ef = effects.at(currentEffectIdx);
+      const b = Number(document.getElementById('brightness').value);
+      const hi = Number(document.getElementById('highlights').value);
+      const warm = Number(document.getElementById('warmth').value);
+      const s = Number(document.getElementById('saturate').value);
+      const c = Number(document.getElementById('contrast').value);
+      const totalBrightness = Math.round((b * hi) / 100);
+      const baseCss = ef.css === 'none' ? '' : ef.css;
+
+      ctx.filter = `${baseCss} brightness(${totalBrightness}%) sepia(${warm}%) saturate(${s}%) contrast(${c}%)`;
+
+      if (ef.pixel) {
+        const pCan = document.createElement('canvas');
+        pCan.width = Math.max(1, Math.floor(sw / ef.pixel));
+        pCan.height = Math.max(1, Math.floor(sh / ef.pixel));
+        pCan.getContext('2d').drawImage(sourceImg, sx, sy, sw, sh, 0, 0, pCan.width, pCan.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(pCan, 0, 0, pCan.width, pCan.height, padSide, padTop, sw, sh);
+      } else {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(sourceImg, sx, sy, sw, sh, padSide, padTop, sw, sh);
+      }
+      ctx.filter = 'none';
+
+      if (ef.glow) {
+        ctx.save(); ctx.globalAlpha = 0.28; ctx.filter = 'blur(14px) brightness(120%)';
+        ctx.drawImage(canvas, padSide, padTop, sw, sh, padSide, padTop, sw, sh); ctx.restore();
+      }
+      if (ef.chroma) {
+        const imgData = ctx.getImageData(padSide, padTop, sw, sh);
+        const d = imgData.data, copy = new Uint8ClampedArray(d);
+        const shift = Math.max(4, Math.round(sw * 0.008));
+        for (let y = 0; y < sh; y++) {
+          for (let x = 0; x < sw; x++) {
+            const idx = (y * sw + x) * 4;
+            const lIdx = (y * sw + Math.max(0, x - shift)) * 4;
+            const rIdx = (y * sw + Math.min(sw - 1, x + shift)) * 4;
+            d.set(copy.subarray(lIdx, lIdx + 1), idx);
+            d.set(copy.subarray(rIdx + 2, rIdx + 3), idx + 2);
+          }
+        }
+        ctx.putImageData(imgData, padSide, padTop);
+      }
+      if (ef.leak) {
+        const g = ctx.createLinearGradient(padSide, padTop, padSide + sw, padTop + sh);
+        g.addColorStop(0, ef.leak === 'warm' ? 'rgba(255,90,0,0.45)' : 'rgba(255,105,180,0.4)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(padSide, padTop, sw, sh);
+      }
+      if (ef.halation) {
+        const rad = ctx.createRadialGradient(padSide + sw * 0.7, padTop + sh * 0.3, 10, padSide + sw * 0.7, padTop + sh * 0.3, sw * 0.45);
+        rad.addColorStop(0, 'rgba(255,30,30,0.38)'); rad.addColorStop(1, 'rgba(255,0,0,0)');
+        ctx.fillStyle = rad; ctx.fillRect(padSide, padTop, sw, sh);
+      }
+      if (ef.vignette) {
+        const vig = ctx.createRadialGradient(padSide + sw / 2, padTop + sh / 2, sw * 0.25, padSide + sw / 2, padTop + sh / 2, sw * 0.75);
+        vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.55)');
+        ctx.fillStyle = vig; ctx.fillRect(padSide, padTop, sw, sh);
+      }
+      if (ef.vhs) {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        for (let y = padTop; y < padTop + sh; y += 4) ctx.fillRect(padSide, y, sw, 1);
+      }
+      if (ef.scratches) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        for (let i = 0; i < 18; i++) {
+          const rx = padSide + ((i * 97) % sw), ry = padTop + ((i * 53) % sh);
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + (i % 2 === 0 ? 4 : -4), ry + 25); ctx.stroke();
+        }
+      }
+
+            const grainVal = parseInt(document.getElementById('grain').value, 10);
+      if (grainVal > 0) {
+        const imgData = ctx.getImageData(padSide, padTop, sw, sh);
+        const data = imgData.data;
+        const factor = grainVal * 2.6;
+        for (let i = 0; i < data.length; i += 4) {
+          const rand = (0.5 - Math.random()) * factor;
+          data[i] += rand;
+          data[i + 1] += rand;
+          data[i + 2] += rand;
+        }
+        ctx.putImageData(imgData, padSide, padTop);
+      }
+
+
+      if (isSplitActive) {
+        const splitW = Math.round((sw * splitPercent) / 100);
+        ctx.drawImage(sourceImg, sx, sy, splitW, sh, padSide, padTop, splitW, sh);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(padSide + splitW - 1, padTop, 2, sh);
+      }
+
+      if (document.getElementById('showDate').checked) {
+        const now = new Date();
+        const stamp = `'${String(now.getFullYear()).slice(-2)} ${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}  ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const tFont = timeFonts.at(parseInt(timeFontSelect.value, 10)).css;
+        ctx.font = `${Math.max(16, Math.round(sw * 0.032))}px ${tFont}`;
+        ctx.fillStyle = document.getElementById('timeColor').value;
+        ctx.textAlign = 'right';
+        ctx.fillText(stamp, padSide + sw - 18, padTop + sh - 18);
+      }
+
+      if (quoteLines.length > 0) {
+        const qFont = quoteFonts.at(parseInt(quoteFontSelect.value, 10)).css;
+        const fontSize = Math.max(22, Math.round(sw * 0.045));
+        ctx.font = `${fontSize}px ${qFont}`;
+        ctx.fillStyle = document.getElementById('quoteColor').value;
+        ctx.textAlign = 'center';
+        const lineHeight = fontSize * 1.25;
+        const startY = padTop + sh + (padBottom - quoteLines.length * lineHeight) / 2 + fontSize * 0.8;
+        quoteLines.forEach((line, idx) => ctx.fillText(line, canvas.width / 2, startY + idx * lineHeight));
+      }
+    }
+
+    new Array('brightness', 'highlights', 'warmth', 'saturate', 'contrast', 'grain', 'showDate', 'timeFontSelect', 'timeColor', 'quoteInput', 'quoteFontSelect', 'quoteColor')
+      .forEach(id => document.getElementById(id).addEventListener('input', render));
+
+    function savePngToGallery() {
+      if (!sourceImg) return showToast('Сначала сделай фото!');
+      const link = document.createElement('a');
+      link.download = 'film-cam.png'; link.href = canvas.toDataURL('image/png'); link.click();
+      document.getElementById('saveBannerPopup').hidden = true;
+      showToast('Сохранено в галерею!');
+    }
+    document.getElementById('downloadPngBtn').addEventListener('click', savePngToGallery);
+    document.getElementById('bannerSaveBtn').addEventListener('click', savePngToGallery);
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      if (!sourceImg) return showToast('Сначала сделай фото!');
+      canvas.toBlob(async (blob) => {
+        const file = new File(new Array(blob), 'film-cam.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: new Array(file) })) {
+          try { await navigator.share({ files: new Array(file), title: 'film cam' }); } catch (e) {}
+        } else { showToast('Нажми значок скачивания ⬇ сверху'); }
+      });
+    });
+
+    document.getElementById('livePhotoBtn').addEventListener('click', () => {
+      if (!sourceImg) return showToast('Сначала сделай фото!');
+      const quoteText = document.getElementById('quoteInput').value;
+      if (!quoteText.trim()) return showToast('Введи цитату в меню T для живого фото!');
+      if (typeof MediaRecorder === 'undefined') return showToast('Запись видео не поддерживается');
+
+      showToast('Запись живого фото (4 сек)...');
+const recorder = new MediaRecorder(canvas.captureStream(30));
+const chunks = new Array();
+recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+recorder.onstop = () => {
+typedCharsLimit = null; render();
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+a.download = 'film-cam-live.webm'; a.click();
+showToast('Живое фото (4 сек) сохранено!');
+};
+recorder.start();
+const startTime = performance.now();
+function tick(now) {
+const p = Math.min(1, (now - startTime) / 4000);
+typedCharsLimit = Math.floor(p * quoteText.length); render();
+if (p < 1) requestAnimationFrame(tick);
+else { typedCharsLimit = quoteText.length; render(); recorder.stop(); }
+}
+requestAnimationFrame(tick);
+});
+      </script>
+</body>
+</html>
